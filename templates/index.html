@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hello-upp</title><link rel="manifest" href="/static/manifest.json"><link rel="manifest" href="/static/manifest.json">
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: linear-gradient(135deg, #e0f2fe 0%, #dcfce7 100%); margin: 0; display: flex; flex-direction: column; height: 100dvh; }
+        .madaxa { background: linear-gradient(90deg, #0284c7 0%, #059669 100%); color: white; padding: 12px 15px; font-size: 20px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+        .logo-box { display: flex; align-items: center; gap: 10px; }
+        .logo-icon { width: 34px; height: 34px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        .settings-bar { background: rgba(2, 132, 199, 0.12); padding: 8px 10px; display: flex; gap: 8px; border-bottom: 1px solid rgba(5, 150, 105, 0.2); }
+        .settings-bar input { border: 1px solid #bae6fd; padding: 8px 10px; border-radius: 8px; width: 50%; font-size: 14px; outline: none; background: white; }
+        #sanduuqa-fariimaha { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .fariin { background-color: white; padding: 10px 14px; border-radius: 14px 14px 14px 2px; max-width: 78%; box-shadow: 0 2px 4px rgba(0,0,0,0.08); align-self: flex-start; border-left: 4px solid #0284c7; }
+        .fariin.tayda { background: linear-gradient(135deg, #d1fae5 0%, #bae6fd 100%); align-self: flex-end; border-radius: 14px 14px 2px 14px; border-left: none; border-right: 4px solid #059669; }
+        .qoraaga { font-size: 12px; font-weight: bold; color: #0284c7; margin-bottom: 4px; }
+        .fariin.tayda .qoraaga { color: #047857; }
+        .wakhtiga { font-size: 10px; color: #64748b; text-align: right; margin-top: 4px; }
+        .hoose { background-color: white; padding: 10px; display: flex; gap: 8px; position: sticky; bottom: 0; box-shadow: 0 -2px 6px rgba(0,0,0,0.06); }
+        .hoose input { flex: 1; padding: 12px 15px; border: 1px solid #cbd5e1; border-radius: 25px; outline: none; font-size: 15px; }
+        .hoose button { background: linear-gradient(90deg, #0284c7 0%, #059669 100%); color: white; border: none; padding: 0 22px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 15px; }
+    </style>
+</head>
+<body>
+    <div class="madaxa">
+        <div class="logo-box">
+            <div class="logo-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2C6.48 2 2 6.03 2 11C2 13.39 3.05 15.56 4.75 17.16L3.5 21.5L8.15 19.95C9.36 20.31 10.65 20.5 12 20.5C17.52 20.5 22 16.47 22 11.5C22 6.53 17.52 2 12 2Z" fill="url(#grad)"/>
+                    <polygon points="12,6.5 13.4,10.2 17.3,10.2 14.1,12.5 15.3,16.2 12,13.9 8.7,16.2 9.9,12.5 6.7,10.2 10.6,10.2" fill="white"/>
+                    <defs>
+                        <linearGradient id="grad" x1="2" y1="2" x2="22" y2="21.5">
+                            <stop offset="0%" stop-color="#0284c7"/>
+                            <stop offset="100%" stop-color="#059669"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+            <span>Hello-upp</span>
+        </div>
+        <span style="font-size: 12px; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 12px;">● Online</span>
+    </div>
+    <div class="settings-bar">
+        <input type="text" id="magaca" placeholder="Magacaaga..." value="Updifitax">
+        <input type="text" id="qolka" placeholder="Magaca Qolka" value="Guud">
+    </div>
+    <div id="sanduuqa-fariimaha"></div>
+    <div class="hoose">
+        <input type="text" id="fariin-input" placeholder="Qor fariin..." onkeypress="if(event.key==='Enter') dirFariin()">
+        <button onclick="dirFariin()">Dir</button>
+    </div>
+
+    <script>
+        async function sooAqri() {
+            const qol = encodeURIComponent(document.getElementById('qolka').value.trim() || 'Guud');
+            const jawaab = await fetch('/fariimaha/' + qol);
+            const xog = await jawaab.json();
+            const sanduuq = document.getElementById('sanduuqa-fariimaha');
+            const magacayga = document.getElementById('magaca').value.trim();
+            
+            sanduuq.innerHTML = '';
+            xog.forEach(f => {
+                const div = document.createElement('div');
+                div.className = 'fariin' + (f.magac === magacayga ? ' tayda' : '');
+                div.innerHTML = `<div class="qoraaga">${f.magac}</div><div>${f.qoraal}</div><div class="wakhtiga">${f.wakhti}</div>`;
+                sanduuq.appendChild(div);
+            });
+        }
+
+        async function dirFariin() {
+            const magac = document.getElementById('magaca').value;
+            const qol = document.getElementById('qolka').value;
+            const input = document.getElementById('fariin-input');
+            const qoraal = input.value;
+            if (!qoraal.trim()) return;
+            input.value = '';
+            await fetch('/dir', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({qol, magac, qoraal})
+            });
+            sooAqri();
+        }
+
+        setInterval(sooAqri, 2000);
+        sooAqri();
+    </script>
+</body>
+</html>
